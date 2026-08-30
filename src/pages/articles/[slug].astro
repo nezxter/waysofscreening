@@ -1,0 +1,193 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getOrderedArticles, getSortedPeriods, type OrderedArticle } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const ordered = await getOrderedArticles();
+  return ordered.map(({ article, period }, index) => {
+    const prev = index > 0 ? ordered[index - 1] : null;
+    const next = index < ordered.length - 1 ? ordered[index + 1] : null;
+    return {
+      params: { slug: article.slug },
+      props: { article, period, prev, next },
+    };
+  });
+}
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+  period: CollectionEntry<'periods'>;
+  prev: OrderedArticle | null;
+  next: OrderedArticle | null;
+}
+
+const { article, period, prev, next } = Astro.props;
+const { Content } = await article.render();
+const sortedPeriods = await getSortedPeriods();
+---
+
+<BaseLayout
+  title={`${article.data.title} — Ways of Screening`}
+  description={article.data.excerpt}
+  periods={sortedPeriods}
+  navMode="sub"
+  activePeriodSlug={period.slug}
+>
+  <article class="article-page">
+    <a class="btn back-link" href={`/#${period.slug}`}>&larr; Back to the archive</a>
+
+    <header class="article-header">
+      <p class="label article-header__eyebrow">
+        <time>{period.data.range}</time> &middot; {period.data.title}
+      </p>
+      <h1 class="article-header__title">{article.data.title}</h1>
+      <p class="label article-header__film">
+        Film: {article.data.film} <span class="article-header__filmyear">({article.data.filmYear})</span>
+        &middot; Scene year <time>{article.data.year}</time>
+      </p>
+      {
+        article.data.draft && (
+          <p class="placeholder-badge">
+            <Icon name="star" class="placeholder-badge__icon" />
+            Placeholder content — historical research in progress
+          </p>
+        )
+      }
+    </header>
+
+    <figure class="article-hero">
+      <img src={article.data.image} alt={article.data.imageAlt} width="1600" height="900" decoding="async" />
+      <figcaption>{article.data.caption}</figcaption>
+    </figure>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <nav class="article-pagination" aria-label="Article navigation">
+      {
+        prev ? (
+          <a class="article-pagination__link article-pagination__link--prev" href={`/articles/${prev.article.slug}`}>
+            <span class="label">&larr; Previous</span>
+            <span class="article-pagination__title">{prev.article.data.title}</span>
+          </a>
+        ) : (
+          <span class="article-pagination__spacer" aria-hidden="true" />
+        )
+      }
+      {
+        next ? (
+          <a class="article-pagination__link article-pagination__link--next" href={`/articles/${next.article.slug}`}>
+            <span class="label">Next &rarr;</span>
+            <span class="article-pagination__title">{next.article.data.title}</span>
+          </a>
+        ) : (
+          <span class="article-pagination__spacer" aria-hidden="true" />
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-page {
+    padding: clamp(2rem, 5vw, 3.5rem) var(--gutter) 5rem;
+    max-width: var(--content-max);
+  }
+
+  .back-link {
+    margin-bottom: 2.5rem;
+  }
+
+  .article-header {
+    max-width: var(--measure);
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .article-header__eyebrow {
+    margin-bottom: 0.9rem;
+  }
+
+  .article-header__title {
+    font-size: clamp(2.1rem, 5vw, 3.2rem);
+    margin-bottom: 0.9rem;
+  }
+
+  .article-header__film {
+    margin-bottom: 1.1rem;
+  }
+
+  .placeholder-badge :global(.placeholder-badge__icon) {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .article-hero {
+    max-width: var(--content-max);
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .article-hero img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-line);
+    background: var(--color-paper-raised);
+  }
+
+  .article-hero figcaption {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--color-ink-soft);
+    margin-top: 0.75rem;
+    max-width: var(--measure);
+  }
+
+  .article-pagination {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-line);
+    max-width: var(--content-max);
+  }
+
+  .article-pagination__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: var(--color-ink);
+    border: 1px solid var(--color-line);
+    padding: 1rem 1.15rem;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .article-pagination__link:hover {
+    border-color: var(--color-accent);
+    background: var(--color-accent-tint);
+  }
+
+  .article-pagination__link--next {
+    text-align: right;
+    align-items: flex-end;
+  }
+
+  .article-pagination__title {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+
+  @media (max-width: 640px) {
+    .article-pagination {
+      grid-template-columns: 1fr;
+    }
+
+    .article-pagination__spacer {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,163 @@
+---
+import Icon from './Icon.astro';
+import ArticleStill from './ArticleStill.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  period: CollectionEntry<'periods'>;
+  articles: CollectionEntry<'articles'>[];
+  index: number;
+  isLast: boolean;
+}
+
+const { period, articles, index, isLast } = Astro.props;
+const headingId = `${period.slug}-heading`;
+const transitionIcons = ['arrow-down', 'star', 'globe'] as const;
+const transitionIcon = transitionIcons[index % transitionIcons.length];
+---
+
+<section id={period.slug} class="period-section" aria-labelledby={headingId}>
+  <div class="period-heading">
+    <Icon name={period.data.icon} class="period-heading__icon" />
+    <p class="label period-heading__range"><time>{period.data.range}</time></p>
+    <h2 id={headingId} class="period-heading__title">{period.data.title}</h2>
+    <p class="period-heading__intro">{period.data.intro}</p>
+  </div>
+
+  <div class="stills-grid">
+    {articles.map((article) => <ArticleStill article={article} />)}
+
+    {period.slug === '1980-1989' && <Icon name="floppy-disk" class="decor decor--floppy" />}
+    {period.slug === '1997-2004' && <Icon name="envelope" class="decor decor--envelope" />}
+  </div>
+
+  {
+    articles.length === 0 && (
+      <p class="period-empty">
+        No articles yet for this period — add one in <code>src/content/articles/</code>.
+      </p>
+    )
+  }
+</section>
+
+{
+  !isLast && (
+    <div class="period-transition" aria-hidden="true">
+      <Icon name={transitionIcon} class="period-transition__icon" />
+    </div>
+  )
+}
+
+<style>
+  .period-section {
+    position: relative;
+    padding: clamp(3rem, 6vw, 5.5rem) var(--gutter) clamp(2.5rem, 5vw, 4rem);
+    max-width: var(--content-max);
+    scroll-margin-top: 4.5rem;
+  }
+
+  .period-heading {
+    position: relative;
+    max-width: 46rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .period-heading :global(.period-heading__icon) {
+    position: absolute;
+    top: -0.4rem;
+    right: 0;
+    width: 3rem;
+    height: 3rem;
+    color: var(--color-accent);
+    opacity: 0.85;
+  }
+
+  .period-heading__range {
+    margin-bottom: 0.6rem;
+  }
+
+  .period-heading__title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin-bottom: 0.9rem;
+    padding-right: 3.5rem;
+  }
+
+  .period-heading__intro {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    max-width: 38rem;
+  }
+
+  .stills-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  .period-empty {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--color-ink-soft);
+    border: 1px dashed var(--color-line-strong);
+    padding: 1.5rem;
+  }
+
+  :global(.decor) {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  :global(.decor--floppy) {
+    width: 2.75rem;
+    height: 2.75rem;
+    right: -0.9rem;
+    bottom: -1.1rem;
+    color: var(--color-ink);
+    background: var(--color-paper);
+    padding: 0.35rem;
+    border: 1px solid var(--color-line-strong);
+    transform: rotate(-6deg);
+  }
+
+  :global(.decor--envelope) {
+    width: 2.5rem;
+    height: 2.5rem;
+    left: -1rem;
+    top: -1rem;
+    color: var(--color-accent);
+    background: var(--color-paper);
+    padding: 0.3rem;
+    border: 1px solid var(--color-line-strong);
+    transform: rotate(5deg);
+  }
+
+  .period-transition {
+    display: flex;
+    justify-content: center;
+    padding: 0.5rem 0;
+  }
+
+  .period-transition :global(.period-transition__icon) {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--color-line-strong);
+  }
+
+  @media (max-width: 860px) {
+    .period-heading :global(.period-heading__icon) {
+      position: static;
+      margin-bottom: 0.75rem;
+    }
+
+    .period-heading__title {
+      padding-right: 0;
+    }
+
+    :global(.decor) {
+      display: none;
+    }
+  }
+</style>

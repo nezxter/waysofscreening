@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSortedPeriods } from '../lib/content';
+
+const sortedPeriods = await getSortedPeriods();
+---
+
+<BaseLayout
+  title="About — Ways of Screening"
+  description="What this archive is, and what it isn't yet."
+  periods={sortedPeriods}
+  navMode="sub"
+>
+  <article class="about-page">
+    <a class="btn back-link" href="/">&larr; Back to the archive</a>
+
+    <header class="about-header">
+      <p class="label">About</p>
+      <h1>A personal, subjective archive</h1>
+    </header>
+
+    <div class="prose">
+      <p>
+        Ways of Screening is not a textbook. It is a chronological, opinionated collection of movie
+        scenes used as entry points into the cultural history of the internet — organized by feeling
+        and film rather than by protocol or product launch.
+      </p>
+
+      <p>
+        Each period on the homepage exists because a piece of fiction captured something true about
+        how people experienced a technology at the time: the loneliness behind a chat window, the
+        theater of a modem handshake, the strange intimacy of a screen name. The films referenced
+        throughout are real. The stills standing in for them, for now, are not — every image in this
+        archive is currently an abstract, generated placeholder, clearly labeled, until real picture
+        research and licensing can happen.
+      </p>
+
+      <blockquote>
+        <p>A history told through scenes is still a history — it just admits, upfront, whose eyes it's using.</p>
+      </blockquote>
+
+      <p>
+        The historical writing itself is also a work in progress. Articles marked "placeholder" are
+        structural sketches — enough to show how a finished piece will read, not a finished account of
+        the period. Treat dates, quotes, and claims throughout this early version of the site as
+        provisional.
+      </p>
+
+      <h2>How this site is built</h2>
+
+      <p>
+        Every period and article on this site is a single content file — there is no database and no
+        backend. New eras and essays get added by dropping in a new file, not by rebuilding a layout.
+        See the project's README for the exact fields each file needs.
+      </p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .about-page {
+    padding: clamp(2.5rem, 6vw, 5rem) var(--gutter) 6rem;
+    max-width: var(--content-max);
+  }
+
+  .back-link {
+    margin-bottom: 2.5rem;
+  }
+
+  .about-header {
+    margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  .about-header h1 {
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    margin-top: 0.6rem;
+  }
+</style>

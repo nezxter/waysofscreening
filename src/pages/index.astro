@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PeriodSection from '../components/PeriodSection.astro';
+import { getOrderedArticles, getSortedPeriods } from '../lib/content';
+import type { CollectionEntry } from 'astro:content';
+
+const sortedPeriods = await getSortedPeriods();
+const ordered = await getOrderedArticles();
+
+const articlesByPeriod = new Map<string, CollectionEntry<'articles'>[]>();
+for (const period of sortedPeriods) {
+  articlesByPeriod.set(period.slug, []);
+}
+for (const { article, period } of ordered) {
+  articlesByPeriod.get(period.slug)?.push(article);
+}
+---
+
+<BaseLayout
+  title="Ways of Screening — A Cultural History of the Internet, Told Through Film"
+  description="A personal, subjective archive of internet history, told through the movies that watched us fall for it."
+  periods={sortedPeriods}
+  navMode="home"
+>
+  {
+    sortedPeriods.map((period, index) => (
+      <PeriodSection
+        period={period}
+        articles={articlesByPeriod.get(period.slug) ?? []}
+        index={index}
+        isLast={index === sortedPeriods.length - 1}
+      />
+    ))
+  }
+</BaseLayout>

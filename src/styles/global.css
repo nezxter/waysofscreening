@@ -1,0 +1,309 @@
+/*
+  Design tokens live here. To retheme the site, change the custom properties
+  in :root — nothing else in this file (or the components) should need to
+  change. See README.md for a guided tour.
+*/
+:root {
+  /* ---- color ---------------------------------------------------------- */
+  --color-paper: #f1ead9;        /* warm off-white / aged-paper page background */
+  --color-paper-raised: #e8dfc9; /* slightly deeper paper, for panels/frames */
+  --color-ink: #201b14;          /* near-black text */
+  --color-ink-soft: #57503f;     /* secondary text, captions */
+  --color-line: #beac8a;         /* thin rules & borders */
+  --color-line-strong: #8f7f5c;  /* borders that need more contrast */
+  --color-accent: #7a1626;       /* dark burgundy — the one accent color */
+  --color-accent-strong: #57101c;
+  --color-accent-tint: #f0dfd9;  /* pale accent wash, for hover backgrounds */
+
+  /* ---- type ------------------------------------------------------------ */
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', 'SF Mono', Menlo, Consolas, monospace;
+
+  /* ---- layout ----------------------------------------------------------- */
+  --sidebar-width: 19rem;
+  --measure: 38rem;
+  --content-max: 74rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --radius: 0px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Reset                                                                   */
+/* ---------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Base                                                                    */
+/* ---------------------------------------------------------------------- */
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.5;
+  position: relative;
+}
+
+/* A very restrained grain overlay — felt more than seen. Purely decorative,
+   so it lives in a ::before with no accessible presence and never blocks
+   pointer events. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-paper);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Focus & motion                                                          */
+/* ---------------------------------------------------------------------- */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Links                                                                   */
+/* ---------------------------------------------------------------------- */
+/* A knowing nod to early-web link conventions: visible, underlined,
+   unpretentious — inside article prose specifically. Chrome/nav links get
+   their own treatment in their components. */
+.prose a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+.prose a:hover {
+  color: var(--color-accent-strong);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Typographic utilities                                                   */
+/* ---------------------------------------------------------------------- */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.rule {
+  border: none;
+  border-top: 1px solid var(--color-line);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  padding: 0.6em 1em;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  z-index: 100;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Buttons / rectangular controls                                          */
+/* ---------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  border: 1px solid var(--color-ink);
+  padding: 0.55em 1em;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-ink);
+  background: transparent;
+  border-radius: var(--radius);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.btn--accent {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.btn--accent:hover {
+  background: var(--color-accent);
+  color: var(--color-paper);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Placeholder / draft notice                                              */
+/* ---------------------------------------------------------------------- */
+.placeholder-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent-strong);
+  background: var(--color-accent-tint);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.4em 0.7em;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Prose (article body)                                                    */
+/* ---------------------------------------------------------------------- */
+.prose {
+  max-width: var(--measure);
+  font-size: 1.09rem;
+  line-height: 1.68;
+}
+
+.prose > * + * {
+  margin-top: 1.35em;
+}
+
+.prose strong {
+  font-weight: 700;
+}
+
+.prose blockquote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  line-height: 1.42;
+  color: var(--color-ink);
+  border-left: 3px solid var(--color-accent);
+  margin: 2.2em 0;
+  padding: 0.1em 0 0.1em 1.4rem;
+}
+
+.prose blockquote p {
+  margin: 0;
+}
+
+.prose h2 {
+  font-size: 1.4rem;
+  margin-top: 1.8em;
+}
+
+.prose h3 {
+  font-size: 1.15rem;
+  margin-top: 1.6em;
+}

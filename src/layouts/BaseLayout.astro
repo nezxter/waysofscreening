@@ -1,0 +1,70 @@
+---
+import '@fontsource/source-serif-4/400.css';
+import '@fontsource/source-serif-4/400-italic.css';
+import '@fontsource/source-serif-4/600.css';
+import '@fontsource/source-serif-4/700.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '../styles/global.css';
+import Sidebar from '../components/Sidebar.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  title: string;
+  description?: string;
+  periods: CollectionEntry<'periods'>[];
+  navMode?: 'home' | 'sub';
+  activePeriodSlug?: string;
+}
+
+const {
+  title,
+  description = 'A personal, subjective archive of internet history, told through the movies that watched us fall for it.',
+  periods,
+  navMode = 'sub',
+  activePeriodSlug,
+} = Astro.props;
+
+const sortedPeriods = [...periods].sort((a, b) => a.data.order - b.data.order);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f1ead9" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="layout">
+      <Sidebar periods={sortedPeriods} mode={navMode} activePeriodSlug={activePeriodSlug} />
+      <main id="main-content" class="main-area">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  .layout {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  .main-area {
+    min-width: 0;
+  }
+
+  @media (max-width: 860px) {
+    .layout {
+      display: block;
+    }
+  }
+</style>

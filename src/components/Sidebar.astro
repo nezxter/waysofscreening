@@ -1,0 +1,318 @@
+---
+import Icon from './Icon.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  periods: CollectionEntry<'periods'>[];
+  mode?: 'home' | 'sub';
+  activePeriodSlug?: string;
+}
+
+const { periods, mode = 'home', activePeriodSlug } = Astro.props;
+---
+
+<header class="sidebar">
+  <div class="site-bar">
+    {
+      mode === 'home' ? (
+        <h1 class="site-title-wrap">
+          <a class="site-title" href="/">
+            <Icon name="globe" class="site-title__icon" label="" />
+            <span class="site-title__text">Ways of Screening</span>
+          </a>
+        </h1>
+      ) : (
+        <p class="site-title-wrap">
+          <a class="site-title" href="/">
+            <Icon name="globe" class="site-title__icon" label="" />
+            <span class="site-title__text">Ways of Screening</span>
+          </a>
+        </p>
+      )
+    }
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span>Menu</span>
+    </button>
+  </div>
+
+  <nav id="site-nav" class="site-nav" aria-label="Historical periods">
+    <p class="site-description">
+      A personal, subjective archive of internet history, told through the movies that watched us fall for it.
+    </p>
+
+    <ul class="period-list">
+      {
+        periods.map((period) => {
+          const href = mode === 'home' ? `#${period.slug}` : `/#${period.slug}`;
+          const isActive = activePeriodSlug === period.slug;
+          return (
+            <li>
+              <a
+                href={href}
+                data-period={period.slug}
+                class={`period-link${isActive ? ' is-active' : ''}`}
+                aria-current={isActive ? 'true' : undefined}
+              >
+                <span class="period-link__range">{period.data.range}</span>
+                <span class="period-link__title">{period.data.title}</span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <div class="sidebar-footer">
+      <a class="about-link" href="/about">About this archive</a>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
+  const nav = document.getElementById('site-nav');
+
+  function closeMobileNav() {
+    toggle?.setAttribute('aria-expanded', 'false');
+    nav?.classList.remove('is-open');
+  }
+
+  function openMobileNav() {
+    toggle?.setAttribute('aria-expanded', 'true');
+    nav?.classList.add('is-open');
+  }
+
+  toggle?.addEventListener('click', () => {
+    const expanded = toggle.getAttribute('aria-expanded') === 'true';
+    if (expanded) {
+      closeMobileNav();
+    } else {
+      openMobileNav();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMobileNav();
+  });
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Node;
+    if (!nav || !toggle) return;
+    if (nav.contains(target) || toggle.contains(target)) return;
+    closeMobileNav();
+  });
+
+  // In-page smooth scrolling for anchor links to period sections, with a
+  // reduced-motion fallback and manual hash update (so scrolling stays
+  // JS-controlled rather than relying on a global `scroll-behavior: smooth`,
+  // which otherwise fights the browser's native back/forward scroll
+  // restoration when returning from an article).
+  const periodLinks = document.querySelectorAll<HTMLAnchorElement>('.period-link');
+  periodLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const href = link.getAttribute('href');
+      if (!href || !href.startsWith('#')) return;
+      const target = document.getElementById(href.slice(1));
+      if (!target) return;
+      event.preventDefault();
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      history.pushState(null, '', href);
+      closeMobileNav();
+    });
+  });
+
+  // Scrollspy: highlight whichever period section currently sits in a band
+  // roughly two-fifths down the viewport. Only does anything on pages that
+  // actually contain .period-section elements (the homepage).
+  const sections = document.querySelectorAll<HTMLElement>('.period-section');
+  if (sections.length && periodLinks.length) {
+    const setActive = (id: string) => {
+      periodLinks.forEach((link) => {
+        const isMatch = link.dataset.period === id;
+        link.classList.toggle('is-active', isMatch);
+        if (isMatch) {
+          link.setAttribute('aria-current', 'true');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: '-35% 0px -55% 0px', threshold: 0 },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+  }
+</script>
+
+<style>
+  .sidebar {
+    border-right: 1px solid var(--color-line);
+    background: var(--color-paper-raised);
+  }
+
+  .site-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.4rem;
+  }
+
+  .site-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: var(--color-ink);
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: 0.01em;
+  }
+
+  .site-title :global(.site-title__icon) {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .nav-toggle {
+    display: none;
+    border: 1px solid var(--color-ink);
+    padding: 0.4em 0.75em;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .nav-toggle[aria-expanded='true'] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .site-description {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    padding: 0 1.4rem 1.4rem;
+    max-width: 32ch;
+  }
+
+  .period-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .period-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.85rem 1.4rem;
+    text-decoration: none;
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-line);
+    border-left: 3px solid transparent;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .period-link:hover {
+    background: var(--color-accent-tint);
+  }
+
+  .period-link.is-active {
+    border-left-color: var(--color-accent);
+    background: var(--color-accent-tint);
+    color: var(--color-accent-strong);
+  }
+
+  .period-link__range {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--color-ink-soft);
+  }
+
+  .period-link.is-active .period-link__range {
+    color: var(--color-accent-strong);
+  }
+
+  .period-link__title {
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+    font-weight: 600;
+  }
+
+  .sidebar-footer {
+    padding: 1.4rem;
+  }
+
+  .about-link {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    color: var(--color-ink-soft);
+  }
+
+  .about-link:hover {
+    color: var(--color-accent);
+  }
+
+  /* ---- Desktop: sticky full-height column -------------------------- */
+  @media (min-width: 861px) {
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .site-bar {
+      border-bottom: 1px solid var(--color-line);
+    }
+  }
+
+  /* ---- Mobile: sticky bar + disclosure panel ------------------------ */
+  @media (max-width: 860px) {
+    .sidebar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav-toggle {
+      display: inline-flex;
+    }
+
+    .site-nav {
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      max-height: calc(100vh - 3.5rem);
+      overflow-y: auto;
+      background: var(--color-paper-raised);
+      border-bottom: 1px solid var(--color-line);
+      display: none;
+    }
+
+    .site-nav.is-open {
+      display: block;
+    }
+  }
+</style>

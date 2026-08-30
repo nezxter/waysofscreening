@@ -1,0 +1,96 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+}
+
+const { article } = Astro.props;
+const { title, film, filmYear, image, imageAlt, draft } = article.data;
+---
+
+<article class="article-still">
+  <a class="article-still__link" href={`/articles/${article.slug}`}>
+    <span class="article-still__frame">
+      <img src={image} alt={imageAlt} loading="lazy" decoding="async" width="800" height="450" />
+      {draft && <span class="article-still__tag">Placeholder</span>}
+    </span>
+    <span class="article-still__meta">
+      <span class="article-still__film">{film} <span class="article-still__filmyear">({filmYear})</span></span>
+      <span class="article-still__title">{title}</span>
+    </span>
+  </a>
+</article>
+
+<style>
+  .article-still__link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .article-still__frame {
+    position: relative;
+    display: block;
+    background: var(--color-paper-raised);
+    border: 1px solid var(--color-line);
+    padding: 0.5rem;
+  }
+
+  .article-still__frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform 0.4s ease, filter 0.4s ease;
+  }
+
+  .article-still__link:hover .article-still__frame img,
+  .article-still__link:focus-visible .article-still__frame img {
+    transform: scale(1.012);
+    filter: saturate(1.08);
+  }
+
+  .article-still__tag {
+    position: absolute;
+    right: 0.85rem;
+    bottom: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-paper);
+    background: rgba(32, 27, 20, 0.62);
+    border: 1px solid rgba(241, 234, 217, 0.5);
+    padding: 0.3em 0.55em;
+  }
+
+  .article-still__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.75rem;
+    padding-top: 0.85rem;
+  }
+
+  .article-still__film {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.03em;
+    color: var(--color-ink-soft);
+  }
+
+  .article-still__filmyear {
+    color: var(--color-ink-soft);
+  }
+
+  .article-still__title {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 1.15rem;
+  }
+
+  .article-still__link:hover .article-still__title,
+  .article-still__link:focus-visible .article-still__title {
+    color: var(--color-accent);
+  }
+</style>

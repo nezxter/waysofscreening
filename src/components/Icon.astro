@@ -1,0 +1,40 @@
+---
+import { icons } from '../data/icons.mjs';
+
+interface Props {
+  name: keyof typeof icons;
+  class?: string;
+  label?: string;
+}
+
+const { name, class: className, label } = Astro.props;
+const markup = icons[name];
+
+if (!markup) {
+  throw new Error(`Icon "${name}" is not defined in src/data/icons.mjs`);
+}
+---
+
+<svg
+  class:list={['spot-icon', className]}
+  viewBox="0 0 48 48"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role={label ? 'img' : undefined}
+  aria-hidden={label ? undefined : 'true'}
+  aria-label={label}
+  focusable="false"
+  set:html={markup}
+/>
+
+<style>
+  .spot-icon {
+    display: block;
+    width: 2.5rem;
+    height: 2.5rem;
+    overflow: visible;
+  }
+</style>
