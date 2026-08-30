@@ -1,5 +1,4 @@
 ---
-import Icon from './Icon.astro';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -12,49 +11,58 @@ const { periods, mode = 'home', activePeriodSlug } = Astro.props;
 ---
 
 <header class="sidebar">
-  <div class="site-bar">
-    {
-      mode === 'home' ? (
-        <h1 class="site-title-wrap">
-          <a class="site-title" href="/">
-            <Icon name="globe" class="site-title__icon" label="" />
-            <span class="site-title__text">Ways of Screening</span>
-          </a>
-        </h1>
-      ) : (
-        <p class="site-title-wrap">
-          <a class="site-title" href="/">
-            <Icon name="globe" class="site-title__icon" label="" />
-            <span class="site-title__text">Ways of Screening</span>
-          </a>
-        </p>
-      )
-    }
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-      <span>Menu</span>
-    </button>
-  </div>
-
-  <nav id="site-nav" class="site-nav" aria-label="Historical periods">
+  <div class="win site-window">
+    <div class="win-titlebar">
+      <span class="win-titlebar__box" aria-hidden="true"></span>
+      {
+        mode === 'home' ? (
+          <h1 class="site-title-wrap">
+            <a class="win-titlebar__title site-title" href="/">
+              Ways_of_Screening.app
+            </a>
+          </h1>
+        ) : (
+          <p class="site-title-wrap">
+            <a class="win-titlebar__title site-title" href="/">
+              Ways_of_Screening.app
+            </a>
+          </p>
+        )
+      }
+      <button
+        class="win-titlebar__box nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        aria-label="Toggle navigation menu"
+      ></button>
+    </div>
     <p class="site-description">
       A personal, subjective archive of internet history, told through the movies that watched us fall for it.
     </p>
+  </div>
 
+  <nav id="site-nav" class="site-nav" aria-label="Historical periods">
     <ul class="period-list">
       {
         periods.map((period) => {
           const href = mode === 'home' ? `#${period.slug}` : `/#${period.slug}`;
           const isActive = activePeriodSlug === period.slug;
           return (
-            <li>
+            <li class="period-item">
               <a
                 href={href}
                 data-period={period.slug}
-                class={`period-link${isActive ? ' is-active' : ''}`}
+                class={`period-tab${isActive ? ' is-active' : ''}`}
                 aria-current={isActive ? 'true' : undefined}
               >
-                <span class="period-link__range">{period.data.range}</span>
-                <span class="period-link__title">{period.data.title}</span>
+                <span class="period-tab__index" aria-hidden="true">
+                  {String(period.data.order).padStart(2, '0')}
+                </span>
+                <span class="period-tab__body">
+                  <span class="period-tab__range">{period.data.range}</span>
+                  <span class="period-tab__title">{period.data.title}</span>
+                </span>
               </a>
             </li>
           );
@@ -107,7 +115,7 @@ const { periods, mode = 'home', activePeriodSlug } = Astro.props;
   // JS-controlled rather than relying on a global `scroll-behavior: smooth`,
   // which otherwise fights the browser's native back/forward scroll
   // restoration when returning from an article).
-  const periodLinks = document.querySelectorAll<HTMLAnchorElement>('.period-link');
+  const periodLinks = document.querySelectorAll<HTMLAnchorElement>('.period-tab');
   periodLinks.forEach((link) => {
     link.addEventListener('click', (event) => {
       const href = link.getAttribute('href');
@@ -154,122 +162,124 @@ const { periods, mode = 'home', activePeriodSlug } = Astro.props;
 
 <style>
   .sidebar {
-    border-right: 1px solid var(--color-line);
-    background: var(--color-paper-raised);
+    border-right: 1px solid var(--color-border);
+    background: var(--color-bg-raised);
   }
 
-  .site-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1.1rem 1.4rem;
+  .site-window {
+    border: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .site-title-wrap {
+    flex: 1;
+    min-width: 0;
   }
 
   .site-title {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    text-decoration: none;
-    color: var(--color-ink);
-    font-family: var(--font-serif);
-    font-weight: 700;
-    font-size: 1.15rem;
-    letter-spacing: 0.01em;
-  }
-
-  .site-title :global(.site-title__icon) {
-    width: 1.5rem;
-    height: 1.5rem;
-    color: var(--color-accent);
-    flex-shrink: 0;
-  }
-
-  .nav-toggle {
-    display: none;
-    border: 1px solid var(--color-ink);
-    padding: 0.4em 0.75em;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .nav-toggle[aria-expanded='true'] {
-    background: var(--color-ink);
-    color: var(--color-paper);
+    display: block;
   }
 
   .site-description {
     font-family: var(--font-mono);
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     line-height: 1.55;
     color: var(--color-ink-soft);
-    padding: 0 1.4rem 1.4rem;
+    padding: 0.75rem 0.9rem 1rem;
     max-width: 32ch;
   }
 
-  .period-list {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--color-line);
+  .nav-toggle {
+    display: none;
   }
 
-  .period-link {
+  .nav-toggle[aria-expanded='true'] {
+    background: var(--color-ink);
+  }
+
+  .period-list {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .period-item {
+    margin-top: -1px;
+  }
+
+  .period-tab {
+    position: relative;
     display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.85rem 1.4rem;
+    align-items: stretch;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
     text-decoration: none;
     color: var(--color-ink);
-    border-bottom: 1px solid var(--color-line);
-    border-left: 3px solid transparent;
-    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    transition: background-color 0.12s ease;
   }
 
-  .period-link:hover {
-    background: var(--color-accent-tint);
+  .period-tab:hover {
+    background: var(--color-bg-raised);
   }
 
-  .period-link.is-active {
-    border-left-color: var(--color-accent);
-    background: var(--color-accent-tint);
-    color: var(--color-accent-strong);
+  .period-tab.is-active {
+    background: var(--color-highlight);
   }
 
-  .period-link__range {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
+  .period-tab__index {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    flex-shrink: 0;
+    border-right: 1px solid var(--color-border);
+    font-family: var(--font-pixel);
+    font-size: 0.7rem;
+    background: var(--color-bg-raised);
+  }
+
+  .period-tab.is-active .period-tab__index {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+
+  .period-tab__body {
+    padding: 0.7rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .period-tab__range {
+    font-family: var(--font-pixel);
+    font-size: 0.6rem;
+    letter-spacing: 0.02em;
     color: var(--color-ink-soft);
   }
 
-  .period-link.is-active .period-link__range {
-    color: var(--color-accent-strong);
+  .period-tab.is-active .period-tab__range {
+    color: var(--color-ink);
   }
 
-  .period-link__title {
+  .period-tab__title {
     font-family: var(--font-serif);
     font-size: 0.98rem;
     font-weight: 600;
   }
 
   .sidebar-footer {
-    padding: 1.4rem;
+    padding: 1rem 0.9rem;
   }
 
   .about-link {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 0.8rem;
     text-decoration: underline;
     text-underline-offset: 0.2em;
-    color: var(--color-ink-soft);
+    color: var(--color-link);
   }
 
   .about-link:hover {
-    color: var(--color-accent);
+    color: var(--color-link-strong);
   }
 
   /* ---- Desktop: sticky full-height column -------------------------- */
@@ -282,10 +292,6 @@ const { periods, mode = 'home', activePeriodSlug } = Astro.props;
       display: flex;
       flex-direction: column;
     }
-
-    .site-bar {
-      border-bottom: 1px solid var(--color-line);
-    }
   }
 
   /* ---- Mobile: sticky bar + disclosure panel ------------------------ */
@@ -297,7 +303,8 @@ const { periods, mode = 'home', activePeriodSlug } = Astro.props;
     }
 
     .nav-toggle {
-      display: inline-flex;
+      display: block;
+      cursor: pointer;
     }
 
     .site-nav {
@@ -306,8 +313,8 @@ const { periods, mode = 'home', activePeriodSlug } = Astro.props;
       top: 100%;
       max-height: calc(100vh - 3.5rem);
       overflow-y: auto;
-      background: var(--color-paper-raised);
-      border-bottom: 1px solid var(--color-line);
+      background: var(--color-bg-raised);
+      border-bottom: 1px solid var(--color-border);
       display: none;
     }
 

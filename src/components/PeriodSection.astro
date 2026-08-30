@@ -68,8 +68,8 @@ const transitionIcon = transitionIcons[index % transitionIcons.length];
     right: 0;
     width: 3rem;
     height: 3rem;
-    color: var(--color-accent);
-    opacity: 0.85;
+    color: var(--color-ink);
+    opacity: 0.8;
   }
 
   .period-heading__range {
@@ -101,13 +101,14 @@ const transitionIcon = transitionIcons[index % transitionIcons.length];
     font-family: var(--font-mono);
     font-size: 0.85rem;
     color: var(--color-ink-soft);
-    border: 1px dashed var(--color-line-strong);
+    border: 1px dashed var(--color-border);
     padding: 1.5rem;
   }
 
   :global(.decor) {
     position: absolute;
     pointer-events: none;
+    z-index: 3;
   }
 
   :global(.decor--floppy) {
@@ -115,10 +116,10 @@ const transitionIcon = transitionIcons[index % transitionIcons.length];
     height: 2.75rem;
     right: -0.9rem;
     bottom: -1.1rem;
-    color: var(--color-ink);
-    background: var(--color-paper);
+    color: var(--color-clip-blue);
+    background: var(--color-bg);
     padding: 0.35rem;
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid var(--color-border);
     transform: rotate(-6deg);
   }
 
@@ -127,10 +128,10 @@ const transitionIcon = transitionIcons[index % transitionIcons.length];
     height: 2.5rem;
     left: -1rem;
     top: -1rem;
-    color: var(--color-accent);
-    background: var(--color-paper);
+    color: var(--color-clip-red);
+    background: var(--color-bg);
     padding: 0.3rem;
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid var(--color-border);
     transform: rotate(5deg);
   }
 
@@ -143,7 +144,7 @@ const transitionIcon = transitionIcons[index % transitionIcons.length];
   .period-transition :global(.period-transition__icon) {
     width: 1.75rem;
     height: 1.75rem;
-    color: var(--color-line-strong);
+    color: var(--color-ink-soft);
   }
 
   @media (max-width: 860px) {

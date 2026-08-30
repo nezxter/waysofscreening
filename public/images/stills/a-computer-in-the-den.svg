@@ -1,23 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="presentation" aria-hidden="true">
   <defs>
     <linearGradient id="grad-a-computer-in-the-den" x1="9.54915028125263%" y1="20.610737385376343%" x2="90.45084971874738%" y2="79.38926261462366%">
-      <stop offset="0%" stop-color="#33312d" />
-      <stop offset="100%" stop-color="#e6e0d0" />
+      <stop offset="0%" stop-color="#101010" /><stop offset="20%" stop-color="#101010" /><stop offset="20%" stop-color="#3a3a3a" /><stop offset="40%" stop-color="#3a3a3a" /><stop offset="40%" stop-color="#6e6e6e" /><stop offset="60%" stop-color="#6e6e6e" /><stop offset="60%" stop-color="#a6a6a6" /><stop offset="80%" stop-color="#a6a6a6" /><stop offset="80%" stop-color="#d8d8d8" /><stop offset="100%" stop-color="#d8d8d8" />
     </linearGradient>
     <radialGradient id="vignette-a-computer-in-the-den" cx="50%" cy="46%" r="75%">
       <stop offset="55%" stop-color="#000000" stop-opacity="0" />
-      <stop offset="100%" stop-color="#000000" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.4" />
     </radialGradient>
-    <filter id="grain-a-computer-in-the-den" x="-10%" y="-10%" width="120%" height="120%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="86" stitchTiles="stitch" result="noise" />
-      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.5 0" />
+    <filter id="dither-a-computer-in-the-den" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="86" stitchTiles="stitch" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 1 0" result="gray" />
+      <feComponentTransfer in="gray">
+        <feFuncR type="discrete" tableValues="0 1" />
+        <feFuncG type="discrete" tableValues="0 1" />
+        <feFuncB type="discrete" tableValues="0 1" />
+      </feComponentTransfer>
     </filter>
   </defs>
 
   <rect width="800" height="450" fill="url(#grad-a-computer-in-the-den)" />
-  <rect width="800" height="450" filter="url(#grain-a-computer-in-the-den)" opacity="0.16" />
+  <rect width="800" height="450" filter="url(#dither-a-computer-in-the-den)" opacity="0.14" />
 
-  <g transform="translate(216 234) rotate(0) scale(2.85) translate(-24 -24)" stroke="#e6e0d0" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55">
+  <g transform="translate(216 234) rotate(0) scale(2.85) translate(-24 -24)" stroke="#1f7a3d" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
     
     <rect x="8" y="9" width="32" height="22" />
     <line x1="13" y1="15.5" x2="22" y2="15.5" />
@@ -28,15 +32,15 @@
   
   </g>
 
-  <g opacity="0.65" overflow="hidden"><text x="-40" y="140" transform="rotate(-18 -40 140)" font-family="'Courier New', monospace" font-size="22" letter-spacing="6" fill="#e6e0d0" fill-opacity="0.07">PLACEHOLDER STILL &#183; PLACEHOLDER STILL</text>
-    <text x="300" y="270" transform="rotate(-18 300 270)" font-family="'Courier New', monospace" font-size="22" letter-spacing="6" fill="#e6e0d0" fill-opacity="0.07">PLACEHOLDER STILL &#183; PLACEHOLDER STILL</text>
-    <text x="640" y="400" transform="rotate(-18 640 400)" font-family="'Courier New', monospace" font-size="22" letter-spacing="6" fill="#e6e0d0" fill-opacity="0.07">PLACEHOLDER STILL &#183; PLACEHOLDER STILL</text></g>
+  <g opacity="0.5" overflow="hidden" style="mix-blend-mode:difference"><text x="-40" y="140" transform="rotate(-18 -40 140)" font-family="'Courier New', monospace" font-size="22" letter-spacing="6" fill="#ffffff" fill-opacity="0.5">PLACEHOLDER STILL &#183; PLACEHOLDER STILL</text>
+    <text x="300" y="270" transform="rotate(-18 300 270)" font-family="'Courier New', monospace" font-size="22" letter-spacing="6" fill="#ffffff" fill-opacity="0.5">PLACEHOLDER STILL &#183; PLACEHOLDER STILL</text>
+    <text x="640" y="400" transform="rotate(-18 640 400)" font-family="'Courier New', monospace" font-size="22" letter-spacing="6" fill="#ffffff" fill-opacity="0.5">PLACEHOLDER STILL &#183; PLACEHOLDER STILL</text></g>
 
   <rect width="800" height="450" fill="url(#vignette-a-computer-in-the-den)" />
 
-  <rect x="10.5" y="10.5" width="779" height="429" fill="none" stroke="#e6e0d0" stroke-opacity="0.5" stroke-width="1" />
+  <rect x="10.5" y="10.5" width="779" height="429" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1" style="mix-blend-mode:difference" />
 
-  <g stroke="#e6e0d0" stroke-opacity="0.75" stroke-width="1.5">
+  <g stroke="#ffffff" stroke-opacity="0.8" stroke-width="1.5" style="mix-blend-mode:difference">
     <path d="M10 28 V10 H28" fill="none" />
     <path d="M772 10 H790 V28" fill="none" />
     <path d="M790 422 V440 H772" fill="none" />

@@ -6,6 +6,8 @@ import '@fontsource/source-serif-4/700.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource/silkscreen/400.css';
+import '@fontsource/silkscreen/700.css';
 import '../styles/global.css';
 import Sidebar from '../components/Sidebar.astro';
 import type { CollectionEntry } from 'astro:content';
@@ -36,7 +38,7 @@ const sortedPeriods = [...periods].sort((a, b) => a.data.order - b.data.order);
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f1ead9" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="generator" content={Astro.generator} />
   </head>

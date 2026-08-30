@@ -2,24 +2,38 @@
   Design tokens live here. To retheme the site, change the custom properties
   in :root — nothing else in this file (or the components) should need to
   change. See README.md for a guided tour.
+
+  Visual language: a monochrome editorial archive built from the furniture
+  of early computer interfaces (window title bars, file tabs, system type)
+  interrupted by found color — GeoCities-blue links, a yellow "selected"
+  highlight, and small colorful clip-art interruptions. Color is never a
+  brand palette here; it's an artifact embedded in a mostly black-and-white
+  system.
 */
 :root {
-  /* ---- color ---------------------------------------------------------- */
-  --color-paper: #f1ead9;        /* warm off-white / aged-paper page background */
-  --color-paper-raised: #e8dfc9; /* slightly deeper paper, for panels/frames */
-  --color-ink: #201b14;          /* near-black text */
-  --color-ink-soft: #57503f;     /* secondary text, captions */
-  --color-line: #beac8a;         /* thin rules & borders */
-  --color-line-strong: #8f7f5c;  /* borders that need more contrast */
-  --color-accent: #7a1626;       /* dark burgundy — the one accent color */
-  --color-accent-strong: #57101c;
-  --color-accent-tint: #f0dfd9;  /* pale accent wash, for hover backgrounds */
+  /* ---- color ------------------------------------------------------------ */
+  --color-bg: #ffffff;           /* page background */
+  --color-bg-raised: #f1f1f1;    /* sidebar / window-chrome fill */
+  --color-ink: #111111;          /* near-black text */
+  --color-ink-soft: #5a5a5a;     /* secondary text, captions */
+  --color-line: #d6d6d6;         /* quiet dividers */
+  --color-border: #111111;       /* structural window/panel/button borders */
 
-  /* ---- type ------------------------------------------------------------ */
-  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --font-mono: 'IBM Plex Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --color-link: #0000ee;         /* classic browser blue */
+  --color-link-strong: #000099;
+  --color-highlight: #f5d033;    /* the "selected file tab" yellow */
+  --color-highlight-ink: #111111;
 
-  /* ---- layout ----------------------------------------------------------- */
+  --color-clip-red: #c8341f;
+  --color-clip-green: #1f7a3d;
+  --color-clip-blue: #1a4fb4;
+
+  /* ---- type --------------------------------------------------------------- */
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;   /* article reading only */
+  --font-pixel: 'Silkscreen', 'Courier New', monospace;                 /* interface chrome: titles, labels, buttons */
+  --font-mono: 'IBM Plex Mono', 'SF Mono', Menlo, Consolas, monospace;  /* dense metadata / data blocks */
+
+  /* ---- layout ------------------------------------------------------------- */
   --sidebar-width: 19rem;
   --measure: 38rem;
   --content-max: 74rem;
@@ -87,7 +101,9 @@ body {
 }
 
 body {
-  background: var(--color-paper);
+  background-color: var(--color-bg);
+  background-image: radial-gradient(circle, rgba(17, 17, 17, 0.14) 1px, transparent 1.3px);
+  background-size: 18px 18px;
   color: var(--color-ink);
   font-family: var(--font-serif);
   font-size: 17px;
@@ -95,24 +111,9 @@ body {
   position: relative;
 }
 
-/* A very restrained grain overlay — felt more than seen. Purely decorative,
-   so it lives in a ::before with no accessible presence and never blocks
-   pointer events. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.05;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-}
-
 ::selection {
-  background: var(--color-accent);
-  color: var(--color-paper);
+  background: var(--color-ink);
+  color: var(--color-bg);
 }
 
 h1,
@@ -137,7 +138,7 @@ p {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px dashed var(--color-ink);
   outline-offset: 3px;
 }
 
@@ -153,29 +154,26 @@ p {
 }
 
 /* ---------------------------------------------------------------------- */
-/* Links                                                                   */
+/* Links — GeoCities-plain: visible, underlined, real color                */
 /* ---------------------------------------------------------------------- */
-/* A knowing nod to early-web link conventions: visible, underlined,
-   unpretentious — inside article prose specifically. Chrome/nav links get
-   their own treatment in their components. */
 .prose a {
-  color: var(--color-accent);
+  color: var(--color-link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
 }
 
 .prose a:hover {
-  color: var(--color-accent-strong);
+  color: var(--color-link-strong);
 }
 
 /* ---------------------------------------------------------------------- */
 /* Typographic utilities                                                   */
 /* ---------------------------------------------------------------------- */
 .label {
-  font-family: var(--font-mono);
+  font-family: var(--font-pixel);
   font-size: 0.72rem;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-ink-soft);
 }
@@ -202,9 +200,9 @@ p {
   left: 1rem;
   top: -3rem;
   background: var(--color-ink);
-  color: var(--color-paper);
+  color: var(--color-bg);
   padding: 0.6em 1em;
-  font-family: var(--font-mono);
+  font-family: var(--font-pixel);
   font-size: 0.8rem;
   z-index: 100;
   transition: top 0.15s ease;
@@ -215,55 +213,103 @@ p {
 }
 
 /* ---------------------------------------------------------------------- */
-/* Buttons / rectangular controls                                          */
+/* Buttons / rectangular controls — flat, invert-on-hover                  */
 /* ---------------------------------------------------------------------- */
 .btn {
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
-  border: 1px solid var(--color-ink);
+  border: 1px solid var(--color-border);
   padding: 0.55em 1em;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
+  font-family: var(--font-pixel);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--color-ink);
-  background: transparent;
+  background: var(--color-bg);
   border-radius: var(--radius);
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.1s ease, color 0.1s ease;
 }
 
 .btn:hover {
   background: var(--color-ink);
-  color: var(--color-paper);
+  color: var(--color-bg);
 }
 
 .btn--accent {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-color: var(--color-border);
+  background: var(--color-highlight);
+  color: var(--color-highlight-ink);
 }
 
 .btn--accent:hover {
-  background: var(--color-accent);
-  color: var(--color-paper);
+  background: var(--color-ink);
+  color: var(--color-bg);
 }
 
 /* ---------------------------------------------------------------------- */
-/* Placeholder / draft notice                                              */
+/* Placeholder / draft notice — a found "badge", not a brand chip          */
 /* ---------------------------------------------------------------------- */
 .placeholder-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
-  border: 1px solid var(--color-accent);
-  color: var(--color-accent-strong);
-  background: var(--color-accent-tint);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
+  background: var(--color-highlight);
+  font-family: var(--font-pixel);
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   padding: 0.4em 0.7em;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Window chrome — early-Mac title bars, used sparingly on discrete panels */
+/* (the sidebar header, each still, the article hero) — never wrapped     */
+/* around the whole page.                                                  */
+/* ---------------------------------------------------------------------- */
+.win {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.win-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem;
+  background-image: repeating-linear-gradient(to bottom, var(--color-border) 0, var(--color-border) 1px, var(--color-bg) 1px, var(--color-bg) 3px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.win-titlebar__box {
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  flex-shrink: 0;
+}
+
+button.win-titlebar__box {
+  cursor: pointer;
+}
+
+.win-titlebar__title {
+  flex: 1;
+  min-width: 0;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  padding: 0.05rem 0.5rem;
+  font-family: var(--font-pixel);
+  font-size: 0.65rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -289,7 +335,7 @@ p {
   font-size: clamp(1.2rem, 2.2vw, 1.55rem);
   line-height: 1.42;
   color: var(--color-ink);
-  border-left: 3px solid var(--color-accent);
+  border-left: 3px solid var(--color-ink);
   margin: 2.2em 0;
   padding: 0.1em 0 0.1em 1.4rem;
 }
